@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Счётчик кликов</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 { color: #333; margin-bottom: 10px; }
+        .subtitle { color: #666; margin-bottom: 30px; }
+        .counter { 
+            font-size: 4em; 
+            font-weight: bold; 
+            color: #667eea; 
+            text-align: center;
+            margin: 20px 0;
+        }
+        .buttons { 
+            display: flex; 
+            gap: 10px; 
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            flex: 1;
+            min-width: 120px;
+        }
+        .click-btn { 
+            background: #667eea; 
+            color: white;
+            font-weight: bold;
+        }
+        .reset-btn { 
+            background: #f56565; 
+            color: white;
+        }
+        .stats-btn { 
+            background: #48bb78; 
+            color: white;
+        }
+        .stats {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        pre {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .info {
+            background: #edf2f7;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔘 Счётчик кликов</h1>
+        <p class="subtitle">Express.js контрольная работа</p>
+        
+        <div class="counter" id="counter">0</div>
+        
+        <div class="buttons">
+            <button class="click-btn" id="clickBtn">Кликнуть!</button>
+            <button class="reset-btn" id="resetBtn">Сбросить</button>
+            <button class="stats-btn" id="statsBtn">Статистика</button>
+        </div>
+        
+        <div class="stats" id="statsPanel">
+            <h3>Полная статистика:</h3>
+            <pre id="statsData"></pre>
+        </div>
+        
+    </div>
+
+    <script>
+        const counter = document.getElementById('counter');
+        const clickBtn = document.getElementById('clickBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const statsBtn = document.getElementById('statsBtn');
+        const statsPanel = document.getElementById('statsPanel');
+        const statsData = document.getElementById('statsData');
+        
+        // Загружаем текущий счетчик
+        loadCounter();
+        
+        clickBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/clicks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ source: 'web', element: 'button' })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    counter.textContent = data.totalClicks;
+                    clickBtn.style.transform = 'scale(0.9)';
+                    setTimeout(() => clickBtn.style.transform = 'scale(1)', 100);
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+            }
+        });
+        
+        resetBtn.addEventListener('click', async () => {
+            if (confirm('Сбросить счетчик?')) {
+                try {
+                    const response = await fetch('/api/clicks/reset', {
+                        method: 'DELETE'
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        counter.textContent = '0';
+                        alert('Счетчик сброшен!');
+                    }
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                }
+            }
+        });
+        
+        statsBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/api/clicks');
+                const data = await response.json();
+                statsData.textContent = JSON.stringify(data, null, 2);
+                statsPanel.style.display = 'block';
+            } catch (error) {
+                console.error('Ошибка:', error);
+            }
+        });
+        
+        async function loadCounter() {
+            try {
+                const response = await fetch('/api/clicks');
+                const data = await response.json();
+                counter.textContent = data.totalClicks;
+            } catch (error) {
+                console.error('Ошибка загрузки:', error);
+            }
+        }
+    </script>
+</body>
+</html>

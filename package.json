@@ -1,0 +1,20 @@
+{
+  "name": "click-counter-app",
+  "version": "1.0.0",
+  "description": "Express приложение для подсчета кликов с аналитикой",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
